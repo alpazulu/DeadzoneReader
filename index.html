@@ -7,221 +7,46 @@
   <title>Deadzone Reader — Underground Edition</title>
   <style>
     :root {
-      --bg: #f7f4eb;
-      --card: #fffdf7;
-      --ink: #161615;
-      --muted: #5a574f;
-      --border: #cfc9b8;
-      --accent: #00782a;
-      --bite-bg: #efeadd;
+      --bg: #f7f4eb; --card: #fffdf7; --ink: #161615;
+      --muted: #5a574f; --border: #cfc9b8; --accent: #00782a; --bite-bg: #efeadd;
     }
     body.dark {
-      --bg: #121211;
-      --card: #1c1c1a;
-      --ink: #f1efe9;
-      --muted: #a39f93;
-      --border: #33322e;
-      --accent: #2ea856;
-      --bite-bg: #232320;
+      --bg: #121211; --card: #1c1c1a; --ink: #f1efe9;
+      --muted: #a39f93; --border: #33322e; --accent: #2ea856; --bite-bg: #232320;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      background: var(--bg);
-      color: var(--ink);
-      padding-bottom: 130px;
-      line-height: 1.5;
-    }
-    header {
-      border-bottom: 3px double var(--ink);
-      padding: 12px 14px;
-      text-align: center;
-      background: var(--card);
-    }
-    .masthead {
-      font-size: 1.75rem;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      margin: 0;
-      text-transform: uppercase;
-    }
-    .subhead {
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 0.72rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 4px 0;
-      margin-top: 6px;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 10px 14px;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      font-family: system-ui, sans-serif;
-    }
-    button {
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 7px 11px;
-      border: 1px solid var(--ink);
-      background: var(--card);
-      color: var(--ink);
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    button.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    button.pro-btn {
-      background: #b8860b;
-      color: #fff;
-      border-color: #b8860b;
-    }
+    body { margin: 0; font-family: Georgia, serif; background: var(--bg); color: var(--ink); padding-bottom: 130px; line-height: 1.5; }
+    header { border-bottom: 3px double var(--ink); padding: 12px 14px; text-align: center; background: var(--card); }
+    .masthead { font-size: 1.75rem; font-weight: 900; margin: 0; text-transform: uppercase; }
+    .subhead { font-family: system-ui, sans-serif; font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 4px 0; margin-top: 6px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; background: var(--card); border-bottom: 1px solid var(--border); }
+    button { font-family: system-ui, sans-serif; font-size: 0.8rem; font-weight: 600; padding: 7px 11px; border: 1px solid var(--ink); background: var(--card); color: var(--ink); border-radius: 4px; cursor: pointer; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.pro-btn { background: #b8860b; color: #fff; border-color: #b8860b; }
     .container { max-width: 720px; margin: 0 auto; padding: 12px 14px; }
-    .bites-box {
-      background: var(--bite-bg);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      padding: 10px 12px;
-      margin-bottom: 18px;
-    }
-    .section-title {
-      font-family: system-ui, sans-serif;
-      font-size: 0.85rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      border-bottom: 2px solid var(--ink);
-      padding-bottom: 4px;
-      margin: 18px 0 10px;
-    }
-    .bite-item {
-      padding: 6px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 0.92rem;
-    }
-    .bite-item:last-child { border-bottom: none; }
-    .article-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 12px;
-      margin-bottom: 14px;
-    }
+    .bites-box { background: var(--bite-bg); border: 1px solid var(--border); border-left: 4px solid var(--accent); padding: 10px 12px; margin-bottom: 18px; }
+    .section-title { font-family: system-ui, sans-serif; font-size: 0.85rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; border-bottom: 2px solid var(--ink); padding-bottom: 4px; margin: 18px 0 10px; }
+    .bite-item { padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 0.92rem; }
+    .article-card { background: var(--card); border: 1px solid var(--border); padding: 12px; margin-bottom: 14px; }
     .article-card.read { opacity: 0.6; }
-    .meta {
-      font-family: system-ui, sans-serif;
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-    .headline {
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin: 0 0 8px;
-      cursor: pointer;
-    }
-    .headline:hover { text-decoration: underline; }
-    .article-img {
-      width: 100%;
-      max-height: 220px;
-      object-fit: cover;
-      margin-bottom: 8px;
-      border: 1px solid var(--border);
-    }
+    .meta { font-family: system-ui, sans-serif; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .headline { font-size: 1.2rem; font-weight: 700; margin: 0 0 8px; cursor: pointer; }
+    .article-img { width: 100%; max-height: 220px; object-fit: cover; margin-bottom: 8px; border: 1px solid var(--border); }
     .summary { font-size: 0.95rem; margin: 0 0 10px; }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-family: system-ui, sans-serif;
-    }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .actions button { font-size: 0.72rem; padding: 4px 8px; }
-    .ad-mid {
-      border: 1px dashed var(--muted);
-      background: var(--bite-bg);
-      padding: 12px;
-      text-align: center;
-      font-family: system-ui, sans-serif;
-      font-size: 0.78rem;
-      margin: 14px 0;
-    }
-    .ad-banner {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #222;
-      color: #fff;
-      text-align: center;
-      font-family: system-ui, sans-serif;
-      font-size: 0.75rem;
-      padding: 8px;
-      z-index: 90;
-    }
-    .audio-bar {
-      position: fixed;
-      bottom: 34px;
-      left: 0;
-      right: 0;
-      background: var(--ink);
-      color: var(--bg);
-      padding: 8px 12px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-family: system-ui, sans-serif;
-      font-size: 0.8rem;
-      z-index: 95;
-    }
+    .ad-mid { border: 1px dashed var(--muted); background: var(--bite-bg); padding: 12px; text-align: center; font-family: system-ui, sans-serif; font-size: 0.78rem; margin: 14px 0; }
+    .ad-banner { position: fixed; bottom: 0; left: 0; right: 0; background: #222; color: #fff; text-align: center; font-family: system-ui, sans-serif; font-size: 0.75rem; padding: 8px; z-index: 90; }
+    .audio-bar { position: fixed; bottom: 34px; left: 0; right: 0; background: var(--ink); color: var(--bg); padding: 8px 12px; display: none; align-items: center; justify-content: space-between; gap: 6px; font-family: system-ui, sans-serif; font-size: 0.8rem; z-index: 95; }
     .audio-bar.no-ad { bottom: 0; }
-    .audio-bar button {
-      background: var(--bg);
-      color: var(--ink);
-      border: none;
-      padding: 5px 9px;
-    }
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      z-index: 100;
-      padding: 16px;
-      overflow-y: auto;
-    }
-    .modal-box {
-      background: var(--card);
-      max-width: 500px;
-      margin: 20px auto;
-      padding: 16px;
-      border: 2px solid var(--ink);
-      font-family: system-ui, sans-serif;
-    }
-    input, select {
-      width: 100%;
-      padding: 8px;
-      margin: 6px 0 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
-    }
+    .audio-bar button { background: var(--bg); color: var(--ink); border: none; padding: 5px 9px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; padding: 16px; overflow-y: auto; }
+    .modal-box { background: var(--card); max-width: 500px; margin: 20px auto; padding: 16px; border: 2px solid var(--ink); font-family: system-ui, sans-serif; }
+    input, select { width: 100%; padding: 8px; margin: 6px 0 10px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-
 <header>
   <h1 class="masthead">Deadzone Reader</h1>
   <div class="subhead">
@@ -231,43 +56,40 @@
 </header>
 
 <div class="toolbar">
-  <button class="primary" id="syncBtn" onclick="syncToday()">⬇ Load Today</button>
-  <button onclick="openModal('feedsModal')">📰 Feeds (Max 3)</button>
-  <button onclick="openModal('pastModal')">🗂 Past</button>
-  <button onclick="toggleFilterBookmarks()">★ Saved</button>
-  <button onclick="document.body.classList.toggle('dark')">🌓</button>
-  <button class="pro-btn" id="upgradeBtn" onclick="openModal('proModal')">Ad-Free</button>
+  <button class="primary" id="syncBtn">⬇ Load Today</button>
+  <button id="feedsBtn">📰 Feeds (Max 3)</button>
+  <button id="pastBtn">🗂 Past</button>
+  <button id="savedBtn">★ Saved</button>
+  <button id="themeBtn">🌓</button>
+  <button class="pro-btn" id="upgradeBtn">Ad-Free</button>
 </div>
 
 <div class="container">
   <div id="statusMsg" style="font-family:system-ui;font-size:0.82rem;font-weight:600;color:var(--accent);margin-bottom:8px;padding:6px;background:var(--bite-bg);border:1px solid var(--border);">Ready — tap "⬇ Load Today" to fetch feeds.</div>
-
-  <div class="bites-box" id="bitesSection">
+  <div class="bites-box">
     <div class="section-title" style="margin-top:0;">⚡ News Bites (Quick Briefs)</div>
     <div id="bitesList">No edition loaded yet.</div>
   </div>
-
   <div id="sectionsContainer"></div>
 </div>
 
 <div class="audio-bar" id="audioBar">
   <span id="audioTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%;">Playing...</span>
   <div>
-    <button onclick="skipAudio(-1)">↺ 10s</button>
-    <button onclick="togglePauseAudio()" id="pauseBtn">⏸</button>
-    <button onclick="skipAudio(1)">10s ↻</button>
-    <button onclick="stopAudio()">✕</button>
+    <button id="rewBtn">↺ 10s</button>
+    <button id="pauseBtn">⏸</button>
+    <button id="fwdBtn">10s ↻</button>
+    <button id="stopBtn">✕</button>
   </div>
 </div>
 
 <div class="ad-banner" id="bottomAd">
-  📢 Banner Ad Slot — Enjoy uninterrupted District Line reading: <u style="cursor:pointer" onclick="openModal('proModal')">Go Ad-Free (71p/mo)</u>
+  📢 Banner Ad Slot — Enjoy uninterrupted District Line reading: <u id="bannerUpgrade" style="cursor:pointer">Go Ad-Free (71p/mo)</u>
 </div>
 
 <div class="modal" id="feedsModal">
   <div class="modal-box">
     <h3>Choose Active Feeds (Max 3)</h3>
-    <p style="font-size:0.8rem;color:var(--muted);">Pre-loaded feeds are open-licensed UK public sources. Add any public RSS/Atom URL below.</p>
     <div id="feedCheckboxes"></div>
     <hr />
     <h4>+ Add Custom Public RSS</h4>
@@ -281,8 +103,8 @@
       <option value="Business">Business</option>
       <option value="Sport">Sport</option>
     </select>
-    <button class="primary" onclick="addCustomFeed()">Add Feed</button>
-    <button onclick="closeModal('feedsModal')" style="float:right;">Done</button>
+    <button class="primary" id="addFeedBtn">Add Feed</button>
+    <button id="closeFeedsBtn" style="float:right;">Done</button>
   </div>
 </div>
 
@@ -291,8 +113,8 @@
     <h3>Locally Saved Editions</h3>
     <div id="pastList"></div>
     <hr />
-    <button onclick="clearAllData()" style="color:#b00020;border-color:#b00020;">🗑 Delete All Saved Papers</button>
-    <button onclick="closeModal('pastModal')" style="float:right;">Close</button>
+    <button id="clearAllBtn" style="color:#b00020;border-color:#b00020;">🗑 Delete All Saved Papers</button>
+    <button id="closePastBtn" style="float:right;">Close</button>
   </div>
 </div>
 
@@ -305,10 +127,10 @@
       <a href="#YOUR_STRIPE_5GBP_LINK" target="_blank" style="flex:1;text-align:center;padding:10px;background:#b8860b;color:#fff;text-decoration:none;border-radius:4px;font-weight:bold;">£5 / Year (Best)</a>
     </div>
     <p style="font-size:0.75rem;color:var(--muted);">Already subscribed? <a href="?pro=true">Tap here to activate Ad-Free mode</a>.</p>
-    <button onclick="closeModal('proModal')">Close</button>
+    <button id="closeProBtn">Close</button>
   </div>
 </div>
 
-<script>
-  const DEFAULT_FEEDS = [
-    { id: 'gov', name: 'GOV.UK News', topic: 'UK Politics', url: 'https://www.gov.uk', active: true },
+<script src="app.js"></script>
+</body>
+</html>
