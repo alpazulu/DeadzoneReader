@@ -12,7 +12,7 @@
       --ink: #161615;
       --muted: #5a574f;
       --border: #cfc9b8;
-      --accent: #00782a; /* District Line Green */
+      --accent: #00782a;
       --bite-bg: #efeadd;
     }
     body.dark {
@@ -231,7 +231,7 @@
 </header>
 
 <div class="toolbar">
-  <button class="primary" onclick="syncToday()">⬇ Load Today</button>
+  <button class="primary" id="syncBtn" onclick="syncToday()">⬇ Load Today</button>
   <button onclick="openModal('feedsModal')">📰 Feeds (Max 3)</button>
   <button onclick="openModal('pastModal')">🗂 Past Editions</button>
   <button onclick="toggleFilterBookmarks()">★ Saved</button>
@@ -240,7 +240,7 @@
 </div>
 
 <div class="container">
-  <div id="statusMsg" style="font-family:system-ui;font-size:0.8rem;color:var(--muted);margin-bottom:8px;"></div>
+  <div id="statusMsg" style="font-family:system-ui;font-size:0.82rem;font-weight:600;color:var(--accent);margin-bottom:8px;"></div>
 
   <!-- NEWS BITES SECTION -->
   <div class="bites-box" id="bitesSection">
@@ -272,7 +272,7 @@
 <div class="modal" id="feedsModal">
   <div class="modal-box">
     <h3>Choose Active Feeds (Max 3)</h3>
-    <p style="font-size:0.8rem;color:var(--muted);">Pre-loaded feeds are open-licensed UK public sources. Add any public RSS URL below.</p>
+    <p style="font-size:0.8rem;color:var(--muted);">Pre-loaded feeds are open-licensed UK public sources. Add any public RSS/Atom URL below.</p>
     <div id="feedCheckboxes"></div>
     <hr />
     <h4>+ Add Custom Public RSS</h4>
@@ -317,6 +317,5 @@
 </div>
 
 <script>
-  // --- DEFAULT OPEN-LICENSED UK FEEDS ---
   const DEFAULT_FEEDS = [
     { id: 'gov', name: 'GOV.UK News', topic: 'UK Politics', url: 'https://www.gov.uk', active: true },
