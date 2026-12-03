@@ -233,26 +233,23 @@
 <div class="toolbar">
   <button class="primary" id="syncBtn" onclick="syncToday()">⬇ Load Today</button>
   <button onclick="openModal('feedsModal')">📰 Feeds (Max 3)</button>
-  <button onclick="openModal('pastModal')">🗂 Past Editions</button>
+  <button onclick="openModal('pastModal')">🗂 Past</button>
   <button onclick="toggleFilterBookmarks()">★ Saved</button>
   <button onclick="document.body.classList.toggle('dark')">🌓</button>
-  <button class="pro-btn" id="upgradeBtn" onclick="openModal('proModal')">Go Ad-Free</button>
+  <button class="pro-btn" id="upgradeBtn" onclick="openModal('proModal')">Ad-Free</button>
 </div>
 
 <div class="container">
-  <div id="statusMsg" style="font-family:system-ui;font-size:0.82rem;font-weight:600;color:var(--accent);margin-bottom:8px;"></div>
+  <div id="statusMsg" style="font-family:system-ui;font-size:0.82rem;font-weight:600;color:var(--accent);margin-bottom:8px;padding:6px;background:var(--bite-bg);border:1px solid var(--border);">Ready — tap "⬇ Load Today" to fetch feeds.</div>
 
-  <!-- NEWS BITES SECTION -->
   <div class="bites-box" id="bitesSection">
     <div class="section-title" style="margin-top:0;">⚡ News Bites (Quick Briefs)</div>
-    <div id="bitesList">Tap "Load Today" above signal-free zones to download your edition.</div>
+    <div id="bitesList">No edition loaded yet.</div>
   </div>
 
-  <!-- TOPIC SECTIONS -->
   <div id="sectionsContainer"></div>
 </div>
 
-<!-- STICKY AUDIO PLAYER -->
 <div class="audio-bar" id="audioBar">
   <span id="audioTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%;">Playing...</span>
   <div>
@@ -263,12 +260,10 @@
   </div>
 </div>
 
-<!-- BOTTOM BANNER AD -->
 <div class="ad-banner" id="bottomAd">
   📢 Banner Ad Slot — Enjoy uninterrupted District Line reading: <u style="cursor:pointer" onclick="openModal('proModal')">Go Ad-Free (71p/mo)</u>
 </div>
 
-<!-- MANAGE FEEDS MODAL -->
 <div class="modal" id="feedsModal">
   <div class="modal-box">
     <h3>Choose Active Feeds (Max 3)</h3>
@@ -291,7 +286,6 @@
   </div>
 </div>
 
-<!-- PAST EDITIONS MODAL -->
 <div class="modal" id="pastModal">
   <div class="modal-box">
     <h3>Locally Saved Editions</h3>
@@ -302,7 +296,6 @@
   </div>
 </div>
 
-<!-- UPGRADE / STRIPE MODAL -->
 <div class="modal" id="proModal">
   <div class="modal-box">
     <h3>Deadzone Reader — Ad-Free</h3>
