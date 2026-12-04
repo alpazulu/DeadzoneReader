@@ -185,3 +185,439 @@
           if (txt) return txt;
         }
 
+<script>
+const DEFAULT_FEEDS = [
+  { id: 'gov', name: 'GOV.UK News', topic: 'UK Politics', url: 'https://www.gov.uk', active: true },
+  { id: 'wiki', name: 'Wikinews', topic: 'Top Stories', url: 'https://wikinews.org', active: true },
+  { id: 'nasa', name: 'NASA Tech & Space', topic: 'Tech News', url: 'https://nasa.gov', active: true }
+];
+
+let feeds = JSON.parse(localStorage.getItem('dz_feeds_clean')) || DEFAULT_FEEDS;
+let editions = JSON.parse(localStorage.getItem('dz_editions_clean')) || {};
+let currentKey = Object.keys(editions).sort().pop() || null;
+let onlySaved = false;
+let isPro = localStorage.getItem('dz_pro') === 'true';
+
+function cleanHTML(str) {
+  const d = document.createElement('div');
+  d.innerHTML = str || '';
+  return (d.textContent || '').trim();
+}
+
+function getImg(html, node) {
+  const m = node.querySelector('enclosure[url], content[url], thumbnail[url]');
+  if (m && m.getAttribute('url')) return m.getAttribute('url');
+  const d = document.createElement('div');
+  d.innerHTML = html || '';
+  const img = d.querySelector('img');
+  return img ? img.src : '';
+}
+
+async function fetchXML(url) {
+  const proxies = [
+    'https://allorigins.win' + encodeURIComponent(url),
+    'https://codetabs.com' + encodeURIComponent(url),
+    'https://corsproxy.io' + encodeURIComponent(url)
+  ];
+  for (let i = 0; i < proxies.length; i++) {
+    try {
+      const res = await fetch(proxies[i]);
+      if (!res.ok) continue;
+      if (i === 0) {
+        const json = await res.json();
+        if (json.contents) return json.contents;
+      } else {
+        const txt = await res.text();
+        if (txt) return txt;
+      }
+    } catch (e) {}
+  }
+  throw new Error('Network blocked');
+}
+
+function parseFeed(xml, feed) {
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  const items = Array.from(doc.querySelectorAll('item, entry')).slice(0, 8);
+  return items.map((el, i) => {
+    const title = cleanHTML(el.querySelector('title')?.textContent || 'Untitled');
+    const desc = el.querySelector('description, summary, content')?.textContent || '';
+    const text = cleanHTML(desc);
+    const linkEl = el.querySelector('link');
+    const link = (linkEl?.getAttribute('href') || linkEl?.textContent || '#').trim();
+    return {
+      id: feed.id + '_' + i + '_' + Date.now(),
+      source: feed.name,
+      topic: feed.topic,
+      title: title,
+      summary: text.slice(0, 260) + (text.length > 260 ? '...' : ''),
+      full: text,
+      img: getImg(desc, el),
+      link: link,
+      read: false,
+      saved: false
+    };
+  });
+}
+
+async function loadToday() {
+  const btn = document.getElementById('btnSync');
+  const st = document.getElementById('statusEl');
+  btn.disabled = true;
+  btn.textContent = '⏳ Downloading...';
+
+  const active = feeds.filter(f => f.active);
+  let articles = [];
+  let report = [];
+
+  for (const f of active) {
+    st.textContent = 'Fetching ' + f.name + '...';
+    try {
+      const xml = await fetchXML(f.url);
+      const parsed = parseFeed(xml, f);
+      articles = articles.concat(parsed);
+      report.push(f.name + ': ' + parsed.length);
+    } catch (err) {
+      report.push(f.name + ': blocked');
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = '⬇ Load Today';
+
+  if (!articles.length) {
+    st.textContent = '⚠️ Could not load (' + report.join(', ') + ').';
+    return;
+  }
+
+  const key = new Date().toISOString().split('T')[0];
+  editions[key] = { date: key, articles: articles };
+  localStorage.setItem('dz_editions_clean', JSON.stringify(editions));
+  currentKey = key;
+  st.textContent = '✓ Saved ' + articles.length + ' stories (' + report.join(' • ') + ')';
+  render();
+}
+
+function render() {
+  const bitesEl = document.getElementById('bitesEl');
+  const feedEl = document.getElementById('feedEl');
+  bitesEl.innerHTML = '';
+  feedEl.innerHTML = '';
+
+  if (!currentKey || !editions[currentKey]) return;
+  let list = editions[currentKey].articles || [];
+  if (onlySaved) list = list.filter(a => a.saved);
+
+  const bites = list.filter(a => !a.img).slice(0, 5);
+  if (bites.length) {
+    bites.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'bite-item';
+      row.innerHTML = '<strong>' + b.source + ':</strong> <u style="cursor:pointer;">' + b.title + '</u> — ' + b.summary.slice(0, 100) + '...';
+      row.querySelector('u').onclick = () => speak(b);
+      bitesEl.appendChild(row);
+    });
+  } else {
+    bitesEl.textContent = 'No text-only briefs in this edition.';
+  }
+
+  const groups = {};
+  list.forEach(a => {
+    if (!groups[a.topic]) groups[a.topic] = [];
+    groups[a.topic].push(a);
+  });
+
+  Object.keys(groups).forEach((topic, tIdx) => {
+    const h = document.createElement('div');
+    h.className = 'sec-title';
+    h.textContent = topic;
+    feedEl.appendChild(h);
+
+    groups[topic].forEach((art, idx) => {
+      const card = document.createElement('article');
+      card.className = 'card' + (art.read ? ' read' : '');
+      card.innerHTML =
+        '<div class="meta">' + art.source + ' • Tap headline to listen</div>' +
+        '<h2 class="headline">🔊 ' + art.title + '</h2>' +
+        (art.img ? '<img src="' + art.img + '" onerror="this.style.display=\'none\'" />' : '') +
+        '<p class="summary">' + art.summary + '</p>' +
+        '<div class="actions">' +
+          '<button class="b-play">▶ Listen</button>' +
+          '<button class="b-read">' + (art.read ? '✓ Read' : 'Mark Read') + '</button>' +
+          '<button class="b-save">' + (art.saved ? '★ Saved' : '☆ Bookmark') + '</button>' +
+          '<a href="' + art.link + '" target="_blank" style="font-size:0.75rem;color:var(--accent);margin-left:4px;">Source ↗</a>' +
+        '</div>';
+
+      card.querySelector('.headline').onclick = () => speak(art);
+      card.querySelector('.b-play').onclick = () => speak(art);
+      card.querySelector('.b-read').onclick = () => { art.read = !art.read; save(); render(); };
+      card.querySelector('.b-save').onclick = () => { art.saved = !art.saved; save(); render(); };
+      feedEl.appendChild(card);
+
+      if (!isPro && tIdx === 0 && idx === 1) {
+        const ad = document.createElement('div');
+        ad.className = 'ad-mid';
+        ad.innerHTML = '🎬 <strong>Sponsor Short Video Slot (Offline Ready)</strong><br/>Upgrade to Ad-Free (£5/yr) to remove mid-paper ads.';
+        feedEl.appendChild(ad);
+      }
+    });
+  });
+}
+
+function save() { localStorage.setItem('dz_editions_clean', JSON.stringify(editions)); }
+
+let chunks = [], cIdx = 0;
+function speak(art) {
+  window.speechSynthesis.cancel();
+  chunks = (art.title + '. ' + (art.full || art.summary)).split('. ');
+  cIdx = 0;
+  document.getElementById('audioTitle').textContent = art.title;
+  document.getElementById('audioBar').style.display = 'flex';
+  nextChunk();
+}
+function nextChunk() {
+  if (cIdx < 0) cIdx = 0;
+  if (cIdx >= chunks.length) { stopAudio(); return; }
+  const u = new SpeechSynthesisUtterance(chunks[cIdx]);
+  u.lang = 'en-GB';
+  u.onend = () => { cIdx++; nextChunk(); };
+  window.speechSynthesis.speak(u);
+}
+function stopAudio() { window.speechSynthesis.cancel(); document.getElementById('audioBar').style.display = 'none'; }
+
+document.getElementById('btnSync').onclick = loadToday;
+document.getElementById('btnDark').onclick = () => document.body.classList.toggle('dark');
+document.getElementById('btnSaved').onclick = () => { onlySaved = !onlySaved; render(); };
+document.getElementById('btnPro').onclick = () => document.getElementById('modalPro').style.display = 'block';
+document.getElementById('linkBannerPro').onclick = () => document.getElementById('modalPro').style.display = 'block';
+document.getElementById('btnRew').onclick = () => { window.speechSynthesis.cancel(); cIdx--; nextChunk(); };
+document.getElementById('btnFwd').onclick = () => { window.speechSynthesis.cancel(); cIdx++; nextChunk(); };
+document.getElementById('btnPause').onclick = () => {
+  const b = document.getElementById('btnPause');
+  if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); b.textContent = '⏸'; }
+  else { window.speechSynthesis.pause(); b.textContent = '▶'; }
+};
+document.getElementById('btnStop').onclick = stopAudio;
+
+document.getElementById('dateEl').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+document.getElementById('sigEl').textContent = navigator.onLine ? '🟢 Online' : '🔴 Deadzone';
+render();
+</script>
+<script>
+const DEFAULT_FEEDS = [
+  { id: 'gov', name: 'GOV.UK News', topic: 'UK Politics', url: 'https://www.gov.uk', active: true },
+  { id: 'wiki', name: 'Wikinews', topic: 'Top Stories', url: 'https://wikinews.org', active: true },
+  { id: 'nasa', name: 'NASA Tech & Space', topic: 'Tech News', url: 'https://nasa.gov', active: true }
+];
+
+let feeds = JSON.parse(localStorage.getItem('dz_feeds_clean')) || DEFAULT_FEEDS;
+let editions = JSON.parse(localStorage.getItem('dz_editions_clean')) || {};
+let currentKey = Object.keys(editions).sort().pop() || null;
+let onlySaved = false;
+let isPro = localStorage.getItem('dz_pro') === 'true';
+
+function cleanHTML(str) {
+  const d = document.createElement('div');
+  d.innerHTML = str || '';
+  return (d.textContent || '').trim();
+}
+
+function getImg(html, node) {
+  const m = node.querySelector('enclosure[url], content[url], thumbnail[url]');
+  if (m && m.getAttribute('url')) return m.getAttribute('url');
+  const d = document.createElement('div');
+  d.innerHTML = html || '';
+  const img = d.querySelector('img');
+  return img ? img.src : '';
+}
+
+async function fetchXML(url) {
+  const proxies = [
+    'https://allorigins.win' + encodeURIComponent(url),
+    'https://codetabs.com' + encodeURIComponent(url),
+    'https://corsproxy.io' + encodeURIComponent(url)
+  ];
+  for (let i = 0; i < proxies.length; i++) {
+    try {
+      const res = await fetch(proxies[i]);
+      if (!res.ok) continue;
+      if (i === 0) {
+        const json = await res.json();
+        if (json.contents) return json.contents;
+      } else {
+        const txt = await res.text();
+        if (txt) return txt;
+      }
+    } catch (e) {}
+  }
+  throw new Error('Network blocked');
+}
+
+function parseFeed(xml, feed) {
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  const items = Array.from(doc.querySelectorAll('item, entry')).slice(0, 8);
+  return items.map((el, i) => {
+    const title = cleanHTML(el.querySelector('title')?.textContent || 'Untitled');
+    const desc = el.querySelector('description, summary, content')?.textContent || '';
+    const text = cleanHTML(desc);
+    const linkEl = el.querySelector('link');
+    const link = (linkEl?.getAttribute('href') || linkEl?.textContent || '#').trim();
+    return {
+      id: feed.id + '_' + i + '_' + Date.now(),
+      source: feed.name,
+      topic: feed.topic,
+      title: title,
+      summary: text.slice(0, 260) + (text.length > 260 ? '...' : ''),
+      full: text,
+      img: getImg(desc, el),
+      link: link,
+      read: false,
+      saved: false
+    };
+  });
+}
+
+async function loadToday() {
+  const btn = document.getElementById('btnSync');
+  const st = document.getElementById('statusEl');
+  btn.disabled = true;
+  btn.textContent = '⏳ Downloading...';
+
+  const active = feeds.filter(f => f.active);
+  let articles = [];
+  let report = [];
+
+  for (const f of active) {
+    st.textContent = 'Fetching ' + f.name + '...';
+    try {
+      const xml = await fetchXML(f.url);
+      const parsed = parseFeed(xml, f);
+      articles = articles.concat(parsed);
+      report.push(f.name + ': ' + parsed.length);
+    } catch (err) {
+      report.push(f.name + ': blocked');
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = '⬇ Load Today';
+
+  if (!articles.length) {
+    st.textContent = '⚠️ Could not load (' + report.join(', ') + ').';
+    return;
+  }
+
+  const key = new Date().toISOString().split('T')[0];
+  editions[key] = { date: key, articles: articles };
+  localStorage.setItem('dz_editions_clean', JSON.stringify(editions));
+  currentKey = key;
+  st.textContent = '✓ Saved ' + articles.length + ' stories (' + report.join(' • ') + ')';
+  render();
+}
+
+function render() {
+  const bitesEl = document.getElementById('bitesEl');
+  const feedEl = document.getElementById('feedEl');
+  bitesEl.innerHTML = '';
+  feedEl.innerHTML = '';
+
+  if (!currentKey || !editions[currentKey]) return;
+  let list = editions[currentKey].articles || [];
+  if (onlySaved) list = list.filter(a => a.saved);
+
+  const bites = list.filter(a => !a.img).slice(0, 5);
+  if (bites.length) {
+    bites.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'bite-item';
+      row.innerHTML = '<strong>' + b.source + ':</strong> <u style="cursor:pointer;">' + b.title + '</u> — ' + b.summary.slice(0, 100) + '...';
+      row.querySelector('u').onclick = () => speak(b);
+      bitesEl.appendChild(row);
+    });
+  } else {
+    bitesEl.textContent = 'No text-only briefs in this edition.';
+  }
+
+  const groups = {};
+  list.forEach(a => {
+    if (!groups[a.topic]) groups[a.topic] = [];
+    groups[a.topic].push(a);
+  });
+
+  Object.keys(groups).forEach((topic, tIdx) => {
+    const h = document.createElement('div');
+    h.className = 'sec-title';
+    h.textContent = topic;
+    feedEl.appendChild(h);
+
+    groups[topic].forEach((art, idx) => {
+      const card = document.createElement('article');
+      card.className = 'card' + (art.read ? ' read' : '');
+      card.innerHTML =
+        '<div class="meta">' + art.source + ' • Tap headline to listen</div>' +
+        '<h2 class="headline">🔊 ' + art.title + '</h2>' +
+        (art.img ? '<img src="' + art.img + '" onerror="this.style.display=\'none\'" />' : '') +
+        '<p class="summary">' + art.summary + '</p>' +
+        '<div class="actions">' +
+          '<button class="b-play">▶ Listen</button>' +
+          '<button class="b-read">' + (art.read ? '✓ Read' : 'Mark Read') + '</button>' +
+          '<button class="b-save">' + (art.saved ? '★ Saved' : '☆ Bookmark') + '</button>' +
+          '<a href="' + art.link + '" target="_blank" style="font-size:0.75rem;color:var(--accent);margin-left:4px;">Source ↗</a>' +
+        '</div>';
+
+      card.querySelector('.headline').onclick = () => speak(art);
+      card.querySelector('.b-play').onclick = () => speak(art);
+      card.querySelector('.b-read').onclick = () => { art.read = !art.read; save(); render(); };
+      card.querySelector('.b-save').onclick = () => { art.saved = !art.saved; save(); render(); };
+      feedEl.appendChild(card);
+
+      if (!isPro && tIdx === 0 && idx === 1) {
+        const ad = document.createElement('div');
+        ad.className = 'ad-mid';
+        ad.innerHTML = '🎬 <strong>Sponsor Short Video Slot (Offline Ready)</strong><br/>Upgrade to Ad-Free (£5/yr) to remove mid-paper ads.';
+        feedEl.appendChild(ad);
+      }
+    });
+  });
+}
+
+function save() { localStorage.setItem('dz_editions_clean', JSON.stringify(editions)); }
+
+let chunks = [], cIdx = 0;
+function speak(art) {
+  window.speechSynthesis.cancel();
+  chunks = (art.title + '. ' + (art.full || art.summary)).split('. ');
+  cIdx = 0;
+  document.getElementById('audioTitle').textContent = art.title;
+  document.getElementById('audioBar').style.display = 'flex';
+  nextChunk();
+}
+function nextChunk() {
+  if (cIdx < 0) cIdx = 0;
+  if (cIdx >= chunks.length) { stopAudio(); return; }
+  const u = new SpeechSynthesisUtterance(chunks[cIdx]);
+  u.lang = 'en-GB';
+  u.onend = () => { cIdx++; nextChunk(); };
+  window.speechSynthesis.speak(u);
+}
+function stopAudio() { window.speechSynthesis.cancel(); document.getElementById('audioBar').style.display = 'none'; }
+
+document.getElementById('btnSync').onclick = loadToday;
+document.getElementById('btnDark').onclick = () => document.body.classList.toggle('dark');
+document.getElementById('btnSaved').onclick = () => { onlySaved = !onlySaved; render(); };
+document.getElementById('btnPro').onclick = () => document.getElementById('modalPro').style.display = 'block';
+document.getElementById('linkBannerPro').onclick = () => document.getElementById('modalPro').style.display = 'block';
+document.getElementById('btnRew').onclick = () => { window.speechSynthesis.cancel(); cIdx--; nextChunk(); };
+document.getElementById('btnFwd').onclick = () => { window.speechSynthesis.cancel(); cIdx++; nextChunk(); };
+document.getElementById('btnPause').onclick = () => {
+  const b = document.getElementById('btnPause');
+  if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); b.textContent = '⏸'; }
+  else { window.speechSynthesis.pause(); b.textContent = '▶'; }
+};
+document.getElementById('btnStop').onclick = stopAudio;
+
+document.getElementById('dateEl').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+document.getElementById('sigEl').textContent = navigator.onLine ? '🟢 Online' : '🔴 Deadzone';
+render();
+</script>
+</body>
+</html>
