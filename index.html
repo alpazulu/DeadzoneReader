@@ -214,25 +214,9 @@ function getImg(html, node) {
 }
 
 async function fetchXML(url) {
-  const proxies = [
-    'https://allorigins.win' + encodeURIComponent(url),
-    'https://codetabs.com' + encodeURIComponent(url),
-    'https://corsproxy.io' + encodeURIComponent(url)
-  ];
-  for (let i = 0; i < proxies.length; i++) {
-    try {
-      const res = await fetch(proxies[i]);
-      if (!res.ok) continue;
-      if (i === 0) {
-        const json = await res.json();
-        if (json.contents) return json.contents;
-      } else {
-        const txt = await res.text();
-        if (txt) return txt;
-      }
-    } catch (e) {}
-  }
-  throw new Error('Network blocked');
+  const res = await fetch('https://workers.dev' + encodeURIComponent(url));
+  if (!res.ok) throw new Error('Relay error');
+  return await res.text();
 }
 
 function parseFeed(xml, feed) {
