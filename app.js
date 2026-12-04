@@ -1,4 +1,3 @@
-
 const DEFAULT_FEEDS = [
   { id: 'gov', name: 'GOV.UK News', topic: 'UK Politics', url: 'https://www.gov.uk', active: true },
   { id: 'wiki', name: 'Wikinews', topic: 'Top Stories', url: 'https://wikinews.org', active: true },
@@ -24,10 +23,7 @@ function stripTags(html) {
 
 function extractImage(html, node) {
   const media = node.querySelector('enclosure[url], content[url], thumbnail[url]');
-  if (media) {
-    const u = media.getAttribute('url');
-    if (u) return u;
-  }
+  if (media && media.getAttribute('url')) return media.getAttribute('url');
   const tmp = document.createElement('div');
   tmp.innerHTML = html || '';
   const img = tmp.querySelector('img');
