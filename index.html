@@ -212,12 +212,12 @@ function getImg(html, node) {
   const img = d.querySelector('img');
   return img ? img.src : '';
 }
-
 async function fetchXML(url) {
-  const res = await fetch('https://workers.dev' + encodeURIComponent(url));
+    const res = await fetch('https://deadzone-relay.alphazuluecco.workers.dev/?url=' + encodeURIComponent(url));
   if (!res.ok) throw new Error('Relay error');
   return await res.text();
 }
+
 
 function parseFeed(xml, feed) {
   const doc = new DOMParser().parseFromString(xml, 'text/xml');
