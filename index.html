@@ -131,6 +131,52 @@
   </div>
 </div>
 
-<script src="app.js"></script>
-</body>
-</html>
+<script>
+const DEFAULT_FEEDS = [
+  { id: 'gov', name: 'GOV.UK News', topic: 'UK Politics', url: 'https://www.gov.uk', active: true },
+  { id: 'wiki', name: 'Wikinews', topic: 'Top Stories', url: 'https://wikinews.org', active: true },
+  { id: 'nasa', name: 'NASA Tech & Space', topic: 'Tech News', url: 'https://nasa.gov', active: true }
+];
+
+let feeds = JSON.parse(localStorage.getItem('dz_feeds_v4')) || DEFAULT_FEEDS;
+let editions = JSON.parse(localStorage.getItem('dz_editions')) || {};
+let currentEditionKey = Object.keys(editions).sort().pop() || null;
+let showOnlyBookmarks = false;
+let isPro = localStorage.getItem('dz_pro') === 'true';
+
+if (new URLSearchParams(window.location.search).get('pro') === 'true') {
+  isPro = true;
+  localStorage.setItem('dz_pro', 'true');
+}
+
+function stripTags(html) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html || '';
+  return (tmp.textContent || tmp.innerText || '').trim();
+}
+
+function extractImage(html, node) {
+  const media = node.querySelector('enclosure[url], content[url], thumbnail[url]');
+  if (media && media.getAttribute('url')) return media.getAttribute('url');
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html || '';
+  const img = tmp.querySelector('img');
+  return img ? img.src : '';
+}
+
+function updateNetStatus() {
+  document.getElementById('netStatus').textContent = navigator.onLine ? '🟢 Online' : '🔴 Deadzone (Offline)';
+}
+
+function applyProUI() {
+  if (isPro) {
+    document.getElementById('bottomAd').classList.add('hidden');
+    document.getElementById('audioBar').classList.add('no-ad');
+    document.getElementById('upgradeBtn').textContent = '★ Pro';
+  }
+}
+
+async function fetchFeedXML(feedUrl) {
+  const relays = [
+    `https://allorigins.win{encodeURIComponent(feedUrl)}`,
+    `https://codetabs.com{encodeURIComponent(feedUrl)}`,
